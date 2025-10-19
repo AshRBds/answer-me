@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>问卷调查</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #ffffff;
+            color: #333333;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .page {
+            display: none;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
+            min-height: 400px;
+            position: relative;
+        }
+        
+        .active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h1 {
+            color: #8B0000;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        h2 {
+            color: #333333;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+        
+        .warning-text {
+            color: #8B0000;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            color: #333333;
+        }
+        
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .button-right {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+        }
+        
+        .btn {
+            background-color: #8B0000;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:hover {
+            background-color: #700000;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-secondary {
+            background-color: #666666;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #555555;
+        }
+        
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background-color: #f0f0f0;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .option:hover {
+            background-color: #e8e8e8;
+            border-color: #d0d0d0;
+        }
+        
+        .option input {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            color: #333333;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #8B0000;
+        }
+        
+        .matrix-options {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        
+        .matrix-option {
+            text-align: center;
+            flex: 1;
+            padding: 8px 5px;
+        }
+        
+        .matrix-question {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .audio-test {
+            text-align: center;
+            margin: 30px 0;
+            padding: 15px;
+            background-color: #f5f5f5;
+            border-radius: 4px;
+            border-left: 4px solid #8B0000;
+        }
+        
+        .audio-test h3 {
+            color: #8B0000;
+            margin-bottom: 10px;
+        }
+        
+        .creepy-text {
+            font-family: 'Courier New', monospace;
+            color: #8B0000;
+            text-align: center;
+            font-size: 1.3rem;
+            margin: 20px 0;
+        }
+        
+        .many-options {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .many-option {
+            text-align: center;
+            padding: 8px 5px;
+            background-color: #f0f0f0;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .many-option:hover {
+            background-color: #e8e8e8;
+            border-color: #d0d0d0;
+        }
+        
+        .many-option input {
+            margin-right: 5px;
+        }
+        
+        .text-transform-input {
+            width: 100%;
+            padding: 12px;
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            color: #333333;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+        
+        .text-transform-input:focus {
+            outline: none;
+            border-color: #8B0000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 第一页：首页 -->
+        <div id="page1" class="page active">
+            <h1>问卷调查</h1>
+            <p class="question-text">欢迎参与本次调查。在开始之前，请阅读以下内容。</p>
+            
+            <div class="button-container">
+                <button class="btn btn-secondary" onclick="showPage('page1a')">内容警告</button>
+                <button class="btn" onclick="showPage('page2')">开始游戏</button>
+            </div>
+        </div>
+        
+        <!-- 内容警告页面 -->
+        <div id="page1a" class="page">
+            <h2>内容警告</h2>
+            <div class="warning-text">
+                <p>这是一个以跟踪为主题的恐怖游戏。如果您曾经被人跟踪，那么游玩本作时要请多加注意。本游戏不含开门杀情节，但包含恐怖的音效。</p>
+            </div>
+            <div class="button-container">
+                <button class="btn btn-secondary" onclick="showPage('page1')">返回</button>
+            </div>
+        </div>
+        
+        <!-- 第二页：问卷说明 -->
+        <div id="page2" class="page">
+            <h2>欢迎参与</h2>
+            <p class="question-text">感谢您同意参与此次问卷调查。本问卷将会占用您5至10分钟的时间。请仔细阅读题目并认真回答，您的反馈对我们来说很重要。</p>
+            
+            <div class="audio-test">
+                <h3>音频测试</h3>
+                <p>本问卷包含音频元素。如有需要，可设置静音，但我们建议您打开声音。</p>
+            </div>
+            
+            <div class="button-right">
+                <button class="btn" onclick="showPage('page3')">继续</button>
+            </div>
+        </div>
+        
+        <!-- 第三页：第一题 -->
+        <div id="page3" class="page">
+            <h2>第一题</h2>
+            <p class="question-text">您拥有以下哪种网络设备？请选择所有适用的选项。</p>
+            
+            <div class="options-container">
+                <label class="option">
+                    <input type="checkbox" name="device" value="desktop" onchange="checkPage3()">
+                    台式电脑/笔记本电脑
+                </label>
+                <label class="option">
+                    <input type="checkbox" name="device" value="tablet" onchange="checkPage3()">
+                    平板电脑
+                </label>
+                <label class="option">
+                    <input type="checkbox" name="device" value="phone" onchange="checkPage3()">
+                    手机
+                </label>
+                <label class="option">
+                    <input type="checkbox" name="device" value="tv" onchange="checkPage3()">
+                    智能电视
+                </label>
+                <label class="option">
+                    <input type="checkbox" name="device" value="other" onchange="checkPage3()">
+                    其他
+                </label>
+            </div>
+            
+            <div id="page3-button" class="button-right hidden">
+                <button class="btn" onclick="showPage('page4')">继续</button>
+            </div>
+        </div>
+        
+        <!-- 第四页：第二题 -->
+        <div id="page4" class="page">
+            <h2>第二题</h2>
+            <p class="question-text">您一般会在工作日上网多长时间？（单位：小时）</p>
+            
+            <input type="text" class="input-field" id="hours-input" placeholder="请输入数字..." oninput="checkPage4()">
+            
+            <div id="page4-button" class="button-right hidden">
+                <button class="btn" onclick="showPage('page5')">继续</button>
+            </div>
+        </div>
+        
+        <!-- 第五页：第三题 -->
+        <div id="page5" class="page">
+            <h2>第三题</h2>
+            <p class="question-text">您一般在工作日回复与工作有关的邮件或信息的速度是？</p>
+            
+            <div class="options-container">
+                <label class="option">
+                    <input type="radio" name="work-response" value="immediately" onchange="checkPage5()">
+                    立刻回复
+                </label>
+                <label class="option">
+                    <input type="radio" name="work-response" value="1-2hours" onchange="checkPage5()">
+                    一两个小时内回复
+                </label>
+                <label class="option">
+                    <input type="radio" name="work-response" value="same-day" onchange="checkPage5()">
+                    当天回复
+                </label>
+                <label class="option">
+                    <input type="radio" name="work-response" value="within-week" onchange="checkPage5()">
+                    周内回复
+                </label>
+            </div>
+            
+            <div id="page5-button" class="button-right hidden">
+                <button class="btn" onclick="showPage('page6')">继续</button>
+            </div>
+        </div>
+        
+        <!-- 第六页：第四题 -->
+        <div id="page6" class="page">
+            <h2>第四题</h2>
+            <p class="question-text">您一般在工作日回复工作之外的邮件或信息的速度是？</p>
+            
+            <div class="options-container">
+                <label class="option">
+                    <input type="radio" name="personal-response" value="immediately" onchange="checkPage6()">
+                    立刻回复
+                </label>
+                <label class="option">
+                    <input type="radio" name="personal-response" value="1-2hours" onchange="checkPage6()">
+                    一两个小时内回复
+                </label>
+                <label class="option">
+                    <input type="radio" name="personal-response" value="same-day" onchange="checkPage6()">
+                    当天回复
+                </label>
+                <label class="option">
+                    <input type="radio" name="personal-response" value="within-week" onchange="checkPage6()">
+                    周内回复
+                </label>
+            </div>
+            
+            <div id="page6-button" class="button-right hidden">
+                <button class="btn" onclick="showPage('page7')">继续</button>
+            </div>
+        </div>
+        
+        <!-- 第七页：第五题（第一部分） -->
+        <div id="page7" class="page">
+            <h2>第五题</h2>
+            <p class="question-text">那你为什么不理我？</p>
+            
+            <div class="options-container">
+                <label class="option">
+                    <input type="radio" name="ignore" value="never">
+                    从来没有
+                </label>
+                <label class="option">
+                    <input type="radio" name="ignore" value="rarely">
+                    几乎很少
+                </label>
+                <label class="option">
+                    <input type="radio" name="ignore" value="sometimes">
+                    偶尔会有
+                </label>
+                <label class="option">
+                    <input type="radio" name="ignore" value="often">
+                    经常会有
+                </label>
+            </div>
+        </div>
+        
+        <!-- 第八页：第五题（第二部分） -->
+        <div id="page8" class="page">
+            <h2>第五题</h2>
+            <p class="question-text">您是否曾因为不想和别人说话而在网上玩失踪？（例如，假装自己手机没电了）</p>
+            
+            <div class="options-container">
+                <label class="option">
+                    <input type="radio" name="disappear" value="never" onchange="checkPage8()">
+                    从来没有
+                </label>
+                <label class="option">
+                    <input type="radio" name="disappear" value="rarely" onchange="checkPage8()">
+                    几乎很少
+                </label>
+                <label class="option">
+                    <input type="radio" name="disappear" value="sometimes" onchange="checkPage8()">
+                    偶尔会有
+                </label>
+                <label class="option">
+                    <input type="radio" name="disappear" value="often" onchange="checkPage8()">
+                    经常会有
+                </label>
+            </div>
+            
+            <div id="page8-button" class="button-right hidden">
+                <button class="btn" onclick="showPage('page9')">继续</button>
+            </div>
+        </div>
+        
+        <!-- 第九页：第六题 -->
+        <div id="page9" class="page">
+            <h2>第六题</h2>
+            <p class="question-text">您对网络监视和网络追踪有多关注？</p>
+            
+            <div class="options-container">
+                <label class="option">
+                    <input type="radio" name="tracking-concern" value="never" onchange="checkPage9()">
+                    从不关注
+                </label>
+                <label class="option">
+                    <input type="radio" name="tracking-concern" value="slightly" onchange="checkPage9()">
+                    略微关注
+                </label>
+                <label class="option">
+                    <input type="radio" name="tracking-concern" value="moderately" onchange="checkPage9()">
+                    稍加关注
+                </label>
+                <label class="option">
+                    <input type="radio" name="tracking-concern" value="very" onchange="checkPage9()">
+                    非常关注
+                </label>
+            </div>
+            
+            <div id="page9-button" class="button-right hidden">
+                <button class="btn" onclick="showPage('page10')">继续</button>
+            </div>
+        </div>
+        
+        <!-- 第十页：第七题（第一部分） -->
+        <div id="page10" class="page">
+            <h2>第七题</h2>
+            <p class="question-text">您是否有过被人监视的感觉？</p>
+            
+            <div class="options-container">
+                <label class="option">
+                    <input type="radio" name="watched1" value="never">
+                    从来没有
+                </label>
+                <label class="option">
+                    <input type="radio" name="watched1" value="rarely">
+                    几乎没有
+                </label>
+                <label class="option">
+                    <input type="radio" name="watched1" value="sometimes">
+                    偶尔会有
+                </label>
+                <label class="option">
+                    <input type="radio" name="watched1" value="often">
+                    经常会有
+                </label>
+            </div>
+        </div>
+        
+        <!-- 第十一页：第七题（第二部分） -->
+        <div id="page11" class="page">
+            <h2>第七题</h2>
+            <p class="question-text">您是否有过被人监视的感觉？</p>
+            
+            <div class="options-container">
+                <label class="option">
+                    <input type="radio" name="watched2" value="never" onchange="checkPage11()">
+                    从来没有
+                </label>
+                <label class="option">
+                    <input type="radio" name="watched2" value="rarely" onchange="checkPage11()">
+                    几乎没有
+                </label>
+                <label class="option">
+                    <input type="radio" name="watched2" value="sometimes" onchange="checkPage11()">
+                    偶尔会有
+                </label>
+                <label class="option">
+                    <input type="radio" name="watched2" value="often" onchange="checkPage11()">
+                    经常会有
+                </label>
+                <label class="option">
+                    <input type="radio" name="watched2" value="now" onchange="checkPage11()">
+                    正有此感
+                </label>
+            </div>
+            
+            <div id="page11-button" class="button-right hidden">
+                <button class="btn" onclick="showPage('page12')">继续</button>
+            </div>
+        </div>
+        
+        <!-- 第十二页：第八题（第一部分） -->
+        <div id="page12" class="page">
+            <h2>第八题</h2>
+            <p class="question-text">接下来您会看到一些描述。</p>
+            <p class="question-text">基于您的经历，请从"非常不同意"到"非常同意"范围之间选择您的同意程度。</p>
+        </div>
+        
+        <!-- 第十三页：第八题（第二部分） -->
+        <div id="page13" class="page">
+            <h2>第八题</h2>
+            <p class="question-text">基于您的经历，请从"非常不同意"到"非常同意"范围之间选择您的同意程度。</p>
+            
+            <div class="matrix-container">
+                <div class="matrix-question">
+                    <p>我的手机一直不离手。</p>
+                    <div class="matrix-options">
+                        <label class="matrix-option">
+                            <input type="radio" name="phone" value="strongly-disagree" onchange="checkPage13()">
+                            非常不同意
+                        </label>
+                        <label class="matrix-option">
+                            <input type="radio" name="phone" value="disagree" onchange="checkPage13()">
+                            不同意
+                        </label>
+                        <label class="matrix-option">
+                            <input type="radio" name="phone" value="neutral" onchange="checkPage13()">
+                            无感
+                        </label>
+                        <label class="matrix-option">
+                            <input type="radio" name="phone" value="agree" onchange="checkPage13()">
+                            同意
+                        </label>
+                        <label class="matrix-option">
+                            <input type="radio" name="phone" value="strongly-agree" onchange="checkPage13()">
+                            非常同意
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="matrix-question">
+                    <p>我家的窗户都锁上了。</p>
+                    <div class="matrix-options">
+                        <label class="matrix-option">
+                            <input type="radio" name="windows" value="strongly-disagree" onchange="checkPage13()">
+                            非常不同意
+                        </label>
+                        <label class="matrix-option">
+                            <input type="radio" name="windows" value="disagree" onchange="checkPage13()">
+                            不同意
+                        </label>
+                        <label class="matrix-option">
+                            <input type="radio" name="windows" value="neutral" onchange="checkPage13()">
+                            无感
+                        </label>
+                        <label class="matrix-option">
+                            <input type="radio" name="windows" value="agree" onchange="checkPage13()">
+                            同意
+                        </label>
+                        <label class="matrix-option">
+                            <input type="radio" name="windows" value="strongly-agree" onchange="checkPage13()">
+                            非常同意
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="matrix-question">
+                    <p>我认得清邻居的样子。</p>
+                    <div class="matrix-options">
+                        <label class="matrix-option">
+                            <input type="radio" name="neighbors" value="strongly-disagree" onchange="checkPage13()">
+                            非常不同意
+                        </label>
+                        <label class="matrix-option">
+                            <input type="radio" name="neighbors" value="disagree" onchange="checkPage13()">
+                            不同意
+                        </label>
+                        <label class="matrix-option">
+                            <input type="radio" name="neighbors" value="neutral" onchange="checkPage13()">
+                            无感
+                        </label>
+                        <label class="matrix-option">
+                            <input type="radio" name="neighbors" value="agree" onchange="checkPage13()">
+                            同意
+                        </label>
+                        <label class="matrix-option">
+                            <input type="radio" name="neighbors" value="strongly-agree" onchange="checkPage13()">
+                            非常同意
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="matrix-question">
+                    <p>我在家中感觉安全。</p>
+                    <div class="matrix-options">
+                        <label class="matrix-option">
+                            <input type="radio" name="safe" value="strongly-disagree" onchange="checkPage13()">
+                            非常不同意
+                        </label>
+                        <label class="matrix-option">
+                            <input type="radio" name="safe" value="disagree" onchange="checkPage13()">
+                            不同意
+                        </label>
+                        <label class="matrix-option">
+                            <input type="radio" name="safe" value="neutral" onchange="checkPage13()">
+                            无感
+                        </label>
+                        <label class="matrix-option">
+                            <input type="radio" name="safe" value="agree" onchange="checkPage13()">
+                            同意
+                        </label>
+                        <label class="matrix-option">
+                            <input type="radio" name="safe" value="strongly-agree" onchange="checkPage13()">
+                            非常同意
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="page13-button" class="button-right hidden">
+                <button class="btn" onclick="showPage('page14')">继续</button>
+            </div>
+        </div>
+        
+        <!-- 第十四页：第九题（第一部分） -->
+        <div id="page14" class="page">
+            <h2>第九题</h2>
+            <p class="question-text">为了保证问卷质量，请选择"非常同意"。</p>
+        </div>
+        
+        <!-- 第十五页：第九题（第二部分） -->
+        <div id="page15" class="page">
+            <h2>第九题</h2>
+            <p class="question-text">为了保证问卷质量，请选择"非常同意"。</p>
+            
+            <div class="matrix-question">
+                <p>一个人无论做过什么，都应该有重来的机会。</p>
+                <div class="matrix-options">
+                    <label class="matrix-option">
+                        <input type="radio" name="second-chance" value="strongly-disagree" onchange="checkPage15()">
+                        非常不同意
+                    </label>
+                    <label class="matrix-option">
+                        <input type="radio" name="second-chance" value="disagree" onchange="checkPage15()">
+                        不同意
+                    </label>
+                    <label class="matrix-option">
+                        <input type="radio" name="second-chance" value="neutral" onchange="checkPage15()">
+                        无感
+                    </label>
+                    <label class="matrix-option">
+                        <input type="radio" name="second-chance" value="agree" onchange="checkPage15()">
+                        同意
+                    </label>
+                    <label class="matrix-option">
+                        <input type="radio" name="second-chance" value="strongly-agree" onchange="checkPage15()">
+                        非常同意
+                    </label>
+                </div>
+            </div>
+            
+            <div id="page15-button" class="button-right hidden">
+                <button class="btn" onclick="showPage('page16')">继续</button>
+            </div>
+        </div>
+        
+        <!-- 第十六页：第十题（第一部分） -->
+        <div id="page16" class="page">
+            <h2>第十题</h2>
+            <p class="creepy-text">那为</p>
+        </div>
+        
+        <!-- 第十七页：第十题（第二部分） -->
+        <div id="page17" class="page">
+            <h2>第十题</h2>
+            <p class="creepy-text">那为什么我</p>
+        </div>
+        
+        <!-- 第十八页：第十题（第三部分） -->
+        <div id="page18" class="page">
+            <h2>第十题</h2>
+            <p class="creepy-text">那为什么我不能回</p>
+        </div>
+        
+        <!-- 第十九页：第十题（第四部分） -->
+        <div id="page19" class="page">
+            <h2>第十题</h2>
+            <p class="creepy-text">那为什么我不能回家？</p>
+        </div>
+        
+        <!-- 第二十页：第十题（第五部分） -->
+        <div id="page20" class="page">
+            <h2>第十题</h2>
+            <p class="question-text">那为什么我不能回家？</p>
+            
+            <div class="options-container">
+                <label class="option">
+                    <input type="radio" name="home1" value="dont-ignore">
+                    别无视我。
+                </label>
+                <label class="option">
+                    <input type="radio" name="home1" value="open-door">
+                    开门。
+                </label>
+            </div>
+        </div>
+        
+        <!-- 第二十一页：第十题（第六部分） -->
+        <div id="page21" class="page">
+            <h2>第十题</h2>
+            <p class="question-text">那为什么我不能回家？</p>
+            
+            <div class="options-container">
+                <label class="option">
+                    <input type="radio" name="home2" value="dont-ignore">
+                    别无视我。
+                </label>
+                <label class="option">
+                    <input type="radio" name="home2" value="open-door">
+                    开门。
+                </label>
+                <label class="option">
+                    <input type="radio" name="home2" value="love">
+                    我爱你。
+                </label>
+            </div>
+        </div>
+        
+        <!-- 第二十二页：第十题（第七部分） -->
+        <div id="page22" class="page">
+            <h2>第十题</h2>
+            <p class="question-text">那为什么我不能回家？</p>
+            
+            <div class="options-container">
+                <label class="option">
+                    <input type="radio" name="home3" value="dont-ignore">
+                    别无视我。
+                </label>
+                <label class="option">
+                    <input type="radio" name="home3" value="open-door">
+                    开门。
+                </label>
+                <label class="option">
+                    <input type="radio" name="home3" value="love">
+                    我爱你。
+                </label>
+                <label class="option">
+                    <input type="radio" name="home3" value="forgive">
+                    原谅我。
+                </label>
+            </div>
+        </div>
+        
+        <!-- 第二十三页：第十题（第八部分） -->
+        <div id="page23" class="page">
+            <h2>第十题</h2>
+            <p class="question-text">那为什么我不能回家？</p>
+            
+            <div class="options-container">
+                <label class="option">
+                    <input type="radio" name="home4" value="dont-ignore" onchange="checkPage23()">
+                    别无视我。
+                </label>
+                <label class="option">
+                    <input type="radio" name="home4" value="open-door" onchange="checkPage23()">
+                    开门。
+                </label>
+                <label class="option">
+                    <input type="radio" name="home4" value="love" onchange="checkPage23()">
+                    我爱你。
+                </label>
+                <label class="option">
+                    <input type="radio" name="home4" value="please" onchange="checkPage23()">
+                    求你了。
+                </label>
+            </div>
+            
+            <div id="page23-button" class="button-right hidden">
+                <button class="btn" onclick="showPage('page24')">继续</button>
+            </div>
+        </div>
+        
+        <!-- 第二十四页：第十一题（第一部分） -->
+        <div id="page24" class="page">
+            <h2>第十一题</h2>
+            <p class="creepy-text">我好想你。</p>
+        </div>
+        
+        <!-- 第二十五页：第十一题（第二部分） -->
+        <div id="page25" class="page">
+            <h2>第十一题</h2>
+            <p class="question-text">我好想你。</p>
+            
+            <div class="many-options">
+                <label class="many-option">
+                    <input type="radio" name="agree1" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree1" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree1" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree1" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree1" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree1" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree1" value="agree">
+                    同意
+                </label>
+            </div>
+        </div>
+        
+        <!-- 第二十六页：第十一题（第三部分） -->
+        <div id="page26" class="page">
+            <h2>第十一题</h2>
+            <p class="question-text">我好想你。</p>
+            
+            <div class="many-options">
+                <label class="many-option">
+                    <input type="radio" name="agree2" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree2" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree2" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree2" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree2" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree2" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree2" value="agree">
+                    同意
+                </label>
+            </div>
+            <div class="many-options">
+                <label class="many-option">
+                    <input type="radio" name="agree2" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree2" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree2" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree2" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree2" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree2" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree2" value="agree">
+                    同意
+                </label>
+            </div>
+        </div>
+        
+        <!-- 第二十七页：第十一题（第四部分） -->
+        <div id="page27" class="page">
+            <h2>第十一题</h2>
+            <p class="question-text">我好想你。</p>
+            
+            <div class="many-options">
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+            </div>
+            <div class="many-options">
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+            </div>
+            <div class="many-options">
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree3" value="agree">
+                    同意
+                </label>
+            </div>
+        </div>
+        
+        <!-- 第二十八页：第十一题（第五部分） -->
+        <div id="page28" class="page">
+            <h2>第十一题</h2>
+            <p class="question-text">我好想你。</p>
+            
+            <div class="many-options">
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+            </div>
+            <div class="many-options">
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+            </div>
+            <div class="many-options">
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+            </div>
+            <div class="many-options">
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree4" value="agree">
+                    同意
+                </label>
+            </div>
+        </div>
+        
+        <!-- 第二十九页：第十一题（第六部分） -->
+        <div id="page29" class="page">
+            <h2>第十一题</h2>
+            <p class="question-text">我好想你。</p>
+            
+            <div class="many-options">
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+            </div>
+            <div class="many-options">
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+            </div>
+            <div class="many-options">
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+            </div>
+            <div class="many-options">
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+                <label class="many-option">
+                    <input type="radio" name="agree5" value="agree" onchange="checkPage29()">
+                    同意
+                </label>
+            </div>
+            
+            <div id="page29-button" class="button-right hidden">
+                <button class="btn" onclick="showPage('page30')">继续</button>
+            </div>
+        </div>
+        
+        <!-- 第三十页：第十二题（第一部分） -->
+        <div id="page30" class="page">
+            <h2>第十二题</h2>
+            <p class="creepy-text">告诉我，你也想我。</p>
+        </div>
+        
+        <!-- 第三十一页：第十二题（第二部分） -->
+        <div id="page31" class="page">
+            <h2>第十二题</h2>
+            <p class="question-text">告诉我，你也想我。</p>
+            
+            <input type="text" class="text-transform-input" id="text-transform-input" placeholder="请输入..." oninput="transformText()">
+            
+            <div id="page31-button" class="button-right hidden">
+                <button class="btn" onclick="showPage('page32')">继续</button>
+            </div>
+        </div>
+        
+        <!-- 第三十二页：空白页面 -->
+        <div id="page32" class="page">
+            <!-- 空白页面 -->
+        </div>
+    </div>
+
+    <!-- 音频元素 -->
+    <audio id="knock-sound" loop>
+        <source src="knock.mp3" type="audio/mpeg">
+        您的浏览器不支持音频元素。
+    </audio>
+    
+    <audio id="urgent-knock-sound" loop>
+        <source src="urgent-knock.mp3" type="audio/mpeg">
+        您的浏览器不支持音频元素。
+    </audio>
+    
+    <audio id="door-open-sound">
+        <source src="door-open.mp3" type="audio/mpeg">
+        您的浏览器不支持音频元素。
+    </audio>
+    
+    <audio id="wind-sound" loop>
+        <source src="wind.mp3" type="audio/mpeg">
+        您的浏览器不支持音频元素。
+    </audio>
+    
+    <!-- 添加皮鞋走路音效 -->
+    <audio id="footstep-sound">
+        <source src="footstep.mp3" type="audio/mpeg">
+        您的浏览器不支持音频元素。
+    </audio>
+
+    <script>
+        // 页面导航函数
+        function showPage(pageId) {
+            // 播放皮鞋走路音效
+            playFootstepSound();
+            
+            // 隐藏所有页面
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // 显示目标页面
+            document.getElementById(pageId).classList.add('active');
+            
+            // 特殊页面处理
+            if (pageId === 'page7') {
+                // 第七页：2秒后自动跳转
+                setTimeout(() => {
+                    showPage('page8');
+                }, 2000);
+            } else if (pageId === 'page10') {
+                // 第十页：2秒后自动跳转
+                setTimeout(() => {
+                    showPage('page11');
+                }, 2000);
+            } else if (pageId === 'page12') {
+                // 第十二页：2秒后自动跳转
+                setTimeout(() => {
+                    showPage('page13');
+                }, 2000);
+            } else if (pageId === 'page14') {
+                // 第十四页：2秒后自动跳转
+                setTimeout(() => {
+                    showPage('page15');
+                }, 2000);
+            } else if (pageId === 'page16') {
+                // 第十六页：1秒后自动跳转
+                setTimeout(() => {
+                    showPage('page17');
+                }, 1000);
+            } else if (pageId === 'page17') {
+                // 第十七页：1秒后自动跳转
+                setTimeout(() => {
+                    showPage('page18');
+                }, 1000);
+            } else if (pageId === 'page18') {
+                // 第十八页：1秒后自动跳转
+                setTimeout(() => {
+                    showPage('page19');
+                }, 1000);
+            } else if (pageId === 'page19') {
+                // 第十九页：1秒后自动跳转
+                setTimeout(() => {
+                    showPage('page20');
+                }, 1000);
+            } else if (pageId === 'page20') {
+                // 第二十页：0.5秒后自动跳转
+                setTimeout(() => {
+                    showPage('page21');
+                }, 500);
+            } else if (pageId === 'page21') {
+                // 第二十一页：0.5秒后自动跳转
+                setTimeout(() => {
+                    showPage('page22');
+                }, 500);
+            } else if (pageId === 'page22') {
+                // 第二十二页：0.5秒后自动跳转
+                setTimeout(() => {
+                    showPage('page23');
+                }, 500);
+            } else if (pageId === 'page24') {
+                // 第二十四页：0.5秒后自动跳转
+                setTimeout(() => {
+                    showPage('page25');
+                }, 500);
+            } else if (pageId === 'page25') {
+                // 第二十五页：0.5秒后自动跳转
+                setTimeout(() => {
+                    showPage('page26');
+                }, 500);
+            } else if (pageId === 'page26') {
+                // 第二十六页：0.5秒后自动跳转
+                setTimeout(() => {
+                    showPage('page27');
+                }, 500);
+            } else if (pageId === 'page27') {
+                // 第二十七页：0.5秒后自动跳转
+                setTimeout(() => {
+                    showPage('page28');
+                }, 500);
+            } else if (pageId === 'page28') {
+                // 第二十八页：0.5秒后自动跳转
+                setTimeout(() => {
+                    showPage('page29');
+                }, 500);
+            } else if (pageId === 'page30') {
+                // 第三十页：3秒后自动跳转
+                setTimeout(() => {
+                    showPage('page31');
+                }, 3000);
+            } else if (pageId === 'page32') {
+                // 第三十二页：播放开门音效和风声
+                playFinalSounds();
+                // 10秒后自动跳转回第一页
+                setTimeout(() => {
+                    showPage('page1');
+                }, 10000);
+            }
+            
+            // 音频处理
+            if (pageId === 'page13') {
+                // 第十三页：播放敲门声
+                document.getElementById('knock-sound').play();
+            } else {
+                document.getElementById('knock-sound').pause();
+                document.getElementById('knock-sound').currentTime = 0;
+            }
+            
+            if (pageId === 'page23') {
+                // 第二十三页：播放急促敲门声
+                document.getElementById('urgent-knock-sound').play();
+            } else {
+                document.getElementById('urgent-knock-sound').pause();
+                document.getElementById('urgent-knock-sound').currentTime = 0;
+            }
+        }
+        
+        // 皮鞋走路音效函数
+        function playFootstepSound() {
+            const footstepSound = document.getElementById('footstep-sound');
+            footstepSound.currentTime = 0; // 重置音频到开始
+            footstepSound.play();
+        }
+        
+        // 最后一页音效处理
+        function playFinalSounds() {
+            // 播放开门音效
+            const doorSound = document.getElementById('door-open-sound');
+            const windSound = document.getElementById('wind-sound');
+            
+            doorSound.play();
+            
+            // 当开门音效播放完毕后，开始播放风声
+            doorSound.onended = function() {
+                windSound.play();
+            };
+        }
+        
+        // 第三页：检查是否至少选择了一个选项
+        function checkPage3() {
+            const checkboxes = document.querySelectorAll('input[name="device"]');
+            let checked = false;
+            checkboxes.forEach(checkbox => {
+                if (checkbox.checked) {
+                    checked = true;
+                }
+            });
+            
+            const button = document.getElementById('page3-button');
+            if (checked) {
+                button.classList.remove('hidden');
+            } else {
+                button.classList.add('hidden');
+            }
+        }
+        
+        // 第四页：检查是否有输入
+        function checkPage4() {
+            const input = document.getElementById('hours-input');
+            const button = document.getElementById('page4-button');
+            
+            if (input.value.trim() !== '') {
+                button.classList.remove('hidden');
+            } else {
+                button.classList.add('hidden');
+            }
+        }
+        
+        // 第五页：检查是否选择了一个选项
+        function checkPage5() {
+            const radios = document.querySelectorAll('input[name="work-response"]');
+            let selected = false;
+            radios.forEach(radio => {
+                if (radio.checked) {
+                    selected = true;
+                }
+            });
+            
+            const button = document.getElementById('page5-button');
+            if (selected) {
+                button.classList.remove('hidden');
+            } else {
+                button.classList.add('hidden');
+            }
+        }
+        
+        // 第六页：检查是否选择了一个选项
+        function checkPage6() {
+            const radios = document.querySelectorAll('input[name="personal-response"]');
+            let selected = false;
+            radios.forEach(radio => {
+                if (radio.checked) {
+                    selected = true;
+                }
+            });
+            
+            const button = document.getElementById('page6-button');
+            if (selected) {
+                button.classList.remove('hidden');
+            } else {
+                button.classList.add('hidden');
+            }
+        }
+        
+        // 第八页：检查是否选择了一个选项
+        function checkPage8() {
+            const radios = document.querySelectorAll('input[name="disappear"]');
+            let selected = false;
+            radios.forEach(radio => {
+                if (radio.checked) {
+                    selected = true;
+                }
+            });
+            
+            const button = document.getElementById('page8-button');
+            if (selected) {
+                button.classList.remove('hidden');
+            } else {
+                button.classList.add('hidden');
+            }
+        }
+        
+        // 第九页：检查是否选择了一个选项
+        function checkPage9() {
+            const radios = document.querySelectorAll('input[name="tracking-concern"]');
+            let selected = false;
+            radios.forEach(radio => {
+                if (radio.checked) {
+                    selected = true;
+                }
+            });
+            
+            const button = document.getElementById('page9-button');
+            if (selected) {
+                button.classList.remove('hidden');
+            } else {
+                button.classList.add('hidden');
+            }
+        }
+        
+        // 第十一页：检查是否选择了一个选项
+        function checkPage11() {
+            const radios = document.querySelectorAll('input[name="watched2"]');
+            let selected = false;
+            radios.forEach(radio => {
+                if (radio.checked) {
+                    selected = true;
+                }
+            });
+            
+            const button = document.getElementById('page11-button');
+            if (selected) {
+                button.classList.remove('hidden');
+            } else {
+                button.classList.add('hidden');
+            }
+        }
+        
+        // 第十三页：检查所有问题是否已回答
+        function checkPage13() {
+            const phone = document.querySelector('input[name="phone"]:checked');
+            const windows = document.querySelector('input[name="windows"]:checked');
+            const neighbors = document.querySelector('input[name="neighbors"]:checked');
+            const safe = document.querySelector('input[name="safe"]:checked');
+            
+            const button = document.getElementById('page13-button');
+            if (phone && windows && neighbors && safe) {
+                button.classList.remove('hidden');
+            } else {
+                button.classList.add('hidden');
+            }
+        }
+        
+        // 第十五页：检查是否选择了一个选项
+        function checkPage15() {
+            const radios = document.querySelectorAll('input[name="second-chance"]');
+            let selected = false;
+            radios.forEach(radio => {
+                if (radio.checked) {
+                    selected = true;
+                }
+            });
+            
+            const button = document.getElementById('page15-button');
+            if (selected) {
+                button.classList.remove('hidden');
+            } else {
+                button.classList.add('hidden');
+            }
+        }
+        
+        // 第二十三页：检查是否选择了一个选项
+        function checkPage23() {
+            const radios = document.querySelectorAll('input[name="home4"]');
+            let selected = false;
+            radios.forEach(radio => {
+                if (radio.checked) {
+                    selected = true;
+                }
+            });
+            
+            const button = document.getElementById('page23-button');
+            if (selected) {
+                button.classList.remove('hidden');
+            } else {
+                button.classList.add('hidden');
+            }
+        }
+        
+        // 第二十九页：检查是否选择了一个选项
+        function checkPage29() {
+            const radios = document.querySelectorAll('input[name="agree5"]');
+            let selected = false;
+            radios.forEach(radio => {
+                if (radio.checked) {
+                    selected = true;
+                }
+            });
+            
+            const button = document.getElementById('page29-button');
+            if (selected) {
+                button.classList.remove('hidden');
+            } else {
+                button.classList.add('hidden');
+            }
+        }
+        
+        // 第三十一页：文本转换函数
+        function transformText() {
+            const input = document.getElementById('text-transform-input');
+            const button = document.getElementById('page31-button');
+            const targetText = "我原谅你了。进来吧。";
+            
+            if (input.value.length > 0) {
+                // 根据输入长度，逐步显示目标文本
+                const transformedText = targetText.substring(0, Math.min(input.value.length, targetText.length));
+                input.value = transformedText;
+                
+                // 如果完全显示了目标文本，显示继续按钮
+                if (transformedText === targetText) {
+                    button.classList.remove('hidden');
+                } else {
+                    button.classList.add('hidden');
+                }
+            } else {
+                button.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
